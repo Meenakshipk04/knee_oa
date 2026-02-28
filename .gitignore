@@ -1,0 +1,16 @@
+# Dataset
+MRNet-v1.0/
+
+# Processed data
+processed/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+
+# Model weights
+*.pth
+*.joblib

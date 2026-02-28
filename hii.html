@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MRI OA Predictor</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: url('abstract-medical-bg.jpg') center/cover no-repeat;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+
+    header {
+      background: rgba(42, 110, 187, 0.9); /* overlay for readability */
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    header h1 img {
+      height: 50px;
+      width: 50px;
+    }
+
+    header p {
+      margin: 5px 0 0;
+      font-size: 1rem;
+      opacity: 0.9;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 50px auto;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #2a6ebb;
+      margin-bottom: 20px;
+      font-size: 1.5rem;
+      border-bottom: 2px solid #eef5fc;
+      padding-bottom: 8px;
+    }
+
+    .upload-box {
+      border: 2px dashed #2a6ebb;
+      border-radius: 10px;
+      padding: 30px;
+      text-align: center;
+      cursor: pointer;
+      background-color: #f9fbfd;
+      transition: all 0.3s ease;
+      font-size: 1rem;
+      color: #555;
+      max-width: 400px;
+      margin: 0 auto;
+    }
+
+    .upload-box.dragover {
+      background-color: #eef5fc;
+      transform: scale(1.02);
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .preview {
+      margin-top: 20px;
+      text-align: center;
+    }
+
+    .preview img {
+      max-width: 100%;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .btn {
+      display: block;
+      margin: 25px auto 0;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #2a6ebb, #1f4f85);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      max-width: 200px;
+      text-align: center;
+    }
+
+    .btn:hover {
+      background: linear-gradient(135deg, #1f4f85, #163a63);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .results {
+      margin-top: 30px;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: #eef5fc;
+      display: none;
+    }
+
+    .risk-low { color: #28a745; font-weight: bold; }
+    .risk-medium { color: #ff9800; font-weight: bold; }
+    .risk-high { color: #e53935; font-weight: bold; }
+
+    .notes {
+      margin-top: 40px;
+      padding: 20px;
+      background: #f9fbfd;
+      border-left: 4px solid #2a6ebb;
+      border-radius: 8px;
+    }
+
+    .notes h3 {
+      margin-top: 0;
+      color: #1f4f85;
+    }
+
+    .notes p {
+      margin: 8px 0;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <img src="mri-icon.png" alt="MRI Icon">
+      MRI OA Predictor
+    </h1>
+    <p>Upload knee MRI image for osteoarthritis risk prediction</p>
+  </header>
+
+  <div class="container">
+    <h2>Upload MRI Image</h2>
+    <label class="upload-box" id="uploadBox" for="fileInput">
+      Click or drag & drop to upload
+    </label>
+    <input type="file" id="fileInput" accept="image/*">
+
+    <div class="preview" id="preview"></div>
+
+    <button class="btn" id="predictBtn">Predict OA Risk</button>
+
+    <div class="results" id="results">
+      <h2>Prediction Results</h2>
+      <p>Risk Category: <span class="risk-high">High OA Risk</span></p>
+      <p>Confidence: 85%</p>
+      <p><em>This is a supportive tool, not a medical diagnosis.</em></p>
+    </div>
+
+    <div class="notes">
+      <h3>About Osteoarthritis (OA) and Knee MRI</h3>
+      <p>Osteoarthritis (OA) is a degenerative joint disease that affects millions worldwide, often impacting the knee joint.</p>
+      <p>MRI imaging provides detailed visualization of cartilage, bone marrow, and soft tissues, making it a valuable tool for early detection of OA changes.</p>
+      <p>This system uses uploaded MRI images to estimate OA risk categories (Low, Medium, High) as supportive information for clinicians and patients.</p>
+      <p><strong>Note:</strong> This predictor is not a substitute for medical diagnosis. Always consult a healthcare professional for clinical evaluation.</p>
+    </div>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const uploadBox = document.getElementById('uploadBox');
+    const preview = document.getElementById('preview');
+    const results = document.getElementById('results');
+    const predictBtn = document.getElementById('predictBtn');
+    let fileUploaded = false;
+
+    fileInput.addEventListener('change', handleFile);
+
+    uploadBox.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadBox.classList.add('dragover');
+    });
+
+    uploadBox.addEventListener('dragleave', () => {
+      uploadBox.classList.remove('dragover');
+    });
+
+    uploadBox.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadBox.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        displayPreview(file);
+        fileUploaded = true;
+      }
+    });
+
+    function handleFile() {
+      const file = fileInput.files[0];
+      if (file) {
+        displayPreview(file);
+        fileUploaded = true;
+      }
+    }
+
+    function displayPreview(file) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        preview.innerHTML = `<img src="${e.target.result}" alt="MRI Preview">`;
+      }
+      reader.readAsDataURL(file);
+    }
+
+    predictBtn.addEventListener('click', () => {
+      if (fileUploaded) {
+        results.style.display = 'block';
+      } else {
+        alert("Please upload an MRI image first!");
+      }
+    });
+  </script>
+</body>
+</html>
